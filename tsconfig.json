@@ -6,6 +6,7 @@
     "module": "commonjs",
     "target": "es2020",
     "moduleResolution": "node",
+    "resolveJsonModule": true,
     "esModuleInterop": true,
     "skipLibCheck": true
   }
