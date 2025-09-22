@@ -1,28 +1,34 @@
 import * as anchor from "@coral-xyz/anchor";
 import { PublicKey, SystemProgram } from "@solana/web3.js";
-import idl from "../../target/idl/conveyance_capacity_logistics.json";
 
+// Né lỗi TS khi import JSON
+// eslint-disable-next-line @typescript-eslint/no-var-requires
+const IDL = require("../target/idl/conveyance_capacity_logistics.json") as anchor.Idl;
+
+// === CONFIG ===
 const PROGRAM_ID = new PublicKey("PoolRai1y2mci7o7rK4b8vfKeGQp2w2Y1M9L5p2jQxN7");
-const FEE_OWNER = new PublicKey("PUT_FEE_OWNER_PUBKEY_HERE");
+const FEE_OWNER  = new PublicKey("PUT_FEE_OWNER_PUBKEY_HERE");
 
-const programIdl = { ...idl } as anchor.Idl & { address?: string };
-programIdl.address = PROGRAM_ID.toBase58();
-
-const le64 = (n: number) =>
-  Buffer.from(new anchor.BN(n).toArrayLike(Buffer, "le", 8));
+// number -> 8 bytes little-endian (seed PDA theo pickupTs)
+const le64 = (n: number) => Buffer.from(new anchor.BN(n).toArrayLike(Buffer, "le", 8));
 
 async function main() {
-  const provider = anchor.AnchorProvider.env();
+  // 1) Provider trước
+  const provider = anchor.AnchorProvider.env() as anchor.AnchorProvider;
   anchor.setProvider(provider);
 
-  const program = new anchor.Program(programIdl, provider);
+  // 2) Program: KHÔNG truyền provider để tránh overload
+  const program = new anchor.Program(IDL, PROGRAM_ID);
+
   const rider = provider.wallet as anchor.Wallet;
 
+  // Demo inputs
   const now = Math.floor(Date.now() / 1000);
-  const pickupTs = now + 600;
-  const expireTs = now + 3600;
-  const priceLamports = Math.floor(0.02 * 1e9);
+  const pickupTs = now + 600;      // 10 phút nữa
+  const expireTs = now + 3600;     // 60 phút
+  const priceLamports = Math.floor(0.02 * 1e9); // 0.02 SOL
 
+  // PDAs (khớp seeds ở lib.rs)
   const [orderPda] = PublicKey.findProgramAddressSync(
     [Buffer.from("order"), rider.publicKey.toBuffer(), le64(pickupTs)],
     PROGRAM_ID
@@ -36,6 +42,7 @@ async function main() {
     PROGRAM_ID
   );
 
+  // 1) create_order
   await program.methods
     .createOrder(
       new anchor.BN(priceLamports),
@@ -51,8 +58,9 @@ async function main() {
       systemProgram: SystemProgram.programId,
     })
     .rpc();
-  console.log("order:", orderPda.toBase58());
+  console.log("✅ create_order:", orderPda.toBase58());
 
+  // 2) deposit_escrow
   await program.methods
     .depositEscrow(new anchor.BN(priceLamports))
     .accounts({
@@ -62,9 +70,9 @@ async function main() {
       systemProgram: SystemProgram.programId,
     })
     .rpc();
-  console.log("deposited:", priceLamports, "lamports");
+  console.log("✅ deposit_escrow:", priceLamports, "lamports");
 
-  const driver = rider.publicKey;
+  // 3) complete_and_payout (demo: rider cũng là driver)
   await program.methods
     .completeAndPayout()
     .accounts({
@@ -72,15 +80,15 @@ async function main() {
       escrowVaultAuth: vaultAuth,
       escrowVault: vaultPda,
       rider: rider.publicKey,
-      driver,
+      driver: rider.publicKey, // TODO: đổi sang pubkey tài xế thật
       feeOwner: FEE_OWNER,
       systemProgram: SystemProgram.programId,
     })
     .rpc();
-  console.log("payout done");
+  console.log("✅ payout done");
 }
 
 main().catch((e) => {
-  console.error("error:", e);
+  console.error("❌", e);
   process.exit(1);
 });
