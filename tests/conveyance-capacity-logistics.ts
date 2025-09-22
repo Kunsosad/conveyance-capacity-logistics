@@ -1,19 +1,16 @@
 import * as anchor from "@coral-xyz/anchor";
+import { PublicKey } from "@coral-xyz/anchor/dist/cjs/web3.js";
 import idl from "../target/idl/conveyance_capacity_logistics.json";
 
 describe("conveyance-capacity-logistics", () => {
   const provider = anchor.AnchorProvider.env();
   anchor.setProvider(provider);
 
-  const programId = new anchor.web3.PublicKey(
-    "PoolRai1y2mci7o7rK4b8vfKeGQp2w2Y1M9L5p2jQxN7"
-  );
-  const programIdl = { ...idl } as anchor.Idl & { address?: string };
-  programIdl.address = programId.toBase58();
-  const program = new anchor.Program(programIdl, provider);
+  const programId = new PublicKey("PoolRaiIy2mci07rK4b8vfKGQp2w2MYL9Lp2jQXN7");
+  const program = new anchor.Program(idl as anchor.Idl, programId, provider);
 
-  it("Is initialized!", async () => {
-    const tx = await program.methods.initialize().rpc();
-    console.log("Your transaction signature", tx);
+  it("Is initialized", async () => {
+    const txSig = await program.methods.initialize().rpc(); // tên method giống trong IDL
+    console.log("Your transaction signature:", txSig);
   });
 });
