@@ -1,9 +1,8 @@
 [workspace]
 anchor_version = "0.31.1"
-registry = "https://anchor.projectserum.com"
 
 [programs.localnet]
-conveyance_capacity_logistics = "PoolRai1y2mci7o7rK4b8vfKeGQp2w2Y1M9L5p2jQxN7"  # tạm; sau deploy update
+conveyance_capacity_logistics = "PoolRai1y2mci7o7rK4b8vfKeGQp2w2Y1M9L5p2jQxN7"
 
 [provider]
 cluster = "localnet"

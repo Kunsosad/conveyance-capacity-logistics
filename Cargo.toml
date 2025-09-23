@@ -1,18 +1,4 @@
-[package]
-name = "conveyance-capacity-logistics"
-version = "0.1.0"
-edition = "2021"
-
-[lib]
-crate-type = ["cdylib", "lib"]
-
-[dependencies]
-anchor-lang = "0.31.1"
-solana-program = "2.0.9"
-
-[features]
-no-entrypoint = []
-idl-build = ["anchor-lang/idl-build"]     # <-- BẮT BUỘC để sinh IDL
-
-[profile.release]
-overflow-checks = true
+[workspace]
+members = [
+    "programs/conveyance-capacity-logistics"
+]

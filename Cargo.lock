@@ -464,6 +464,7 @@ name = "conveyance-capacity-logistics"
 version = "0.1.0"
 dependencies = [
  "anchor-lang",
+ "solana-program",
 ]
 
 [[package]]
